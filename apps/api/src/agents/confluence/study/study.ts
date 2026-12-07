@@ -6,7 +6,7 @@
  *   2. Nested: select again on 2019-05-19 → 2021-12-31 only (NESTED_RULES,
  *      targets closed before 2022-01-01), freeze, and run on 2022 → 2023:
  *      ≥ 10 calls, average R > 0.
- * Pure: the CLI and report that run it on the real data are PR 2b.
+ * Pure: the CLI that runs it on the real data is scripts/confluenceStudy.ts.
  */
 import type { StudyData } from "./studyData";
 import { evaluateFeatures, restrictWindow, FULL_RULES, NESTED_RULES, type FeatureResult } from "./evaluate";
@@ -28,14 +28,14 @@ export interface StudyOutcome {
   phase3: { pass: boolean; checks: Array<{ name: string; value: number | null; pass: boolean }> };
 }
 
-function stage(select: StudyData, run: StudyData, rules: typeof FULL_RULES, opts: { resamples?: number }): StudyStage {
+function stage(select: StudyData, run: StudyData, rules: typeof FULL_RULES, opts: { resamples?: number; seed?: number }): StudyStage {
   const results = evaluateFeatures(select, rules, opts);
   const build = buildScorecard(results, select, { excludeOi: A.excludeOiFromScorecard });
   const backtest = build.verdict === "scorecard" ? runBacktest(build.scorecard, run) : null;
   return { results, build, backtest };
 }
 
-export function runStudy(data: StudyData, opts: { resamples?: number } = {}): StudyOutcome {
+export function runStudy(data: StudyData, opts: { resamples?: number; seed?: number } = {}): StudyOutcome {
   const full = stage(data, data, FULL_RULES, opts);
   const n = S.phase3.nested;
   const nested = stage(
