@@ -147,6 +147,12 @@ These were approved on 2026-11-26, before any study code existed or ran on real 
     - MAR = CAGR ÷ max drawdown, at base costs, with 1% of equity at risk per trade, notional ≤ 1× equity, $100,000 starting equity, equity marked at each 4h close. This is the same accounting as Swing v2's baseline (b) (0.23).
 11. **OI:** the OI features are excluded from the scorecard tested against the Phase 3 bar, because the live OI overlap check failed (2026-11-23). They are still studied and reported.
 
+Points 12–14 were approved on 2026-12-07, before any study run on real data. They write down what the merged code already does at the tercile edges and for a gate with more than one qualifying tercile. No number above changes.
+
+12. **Tercile edges:** with frozen cuts c₁ ≤ c₂, a value ≤ c₁ (including exactly c₁) is in the **low** tercile, and only a value > c₂ is in the **high** tercile. Everything else, including exactly c₂, is in the middle tercile.
+13. **Gate with several qualifying terciles:** if more than one tercile meets the gate rule, the no-trade zone is the tercile with more qualifying years.
+14. **Tie in qualifying years:** if those terciles have the same number of qualifying years, the no-trade zone is the lower tercile (low before middle, middle before high).
+
 ```json
 {
   "addendum": "2026-11-26",
