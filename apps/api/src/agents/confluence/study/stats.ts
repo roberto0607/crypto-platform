@@ -110,8 +110,29 @@ function rankFromCounts(g: { order: Int32Array; groupEnd: Int32Array }, counts: 
  * in O(n) per resample.
  */
 export function blockBootstrapP(x: number[], y: number[], block: number, resamples: number, seed: number): number {
+  const c = blockBootstrapCounts(x, y, block, resamples, seed);
+  if (!c) return 1;
+  return Math.min(1, (2 * (1 + Math.min(c.atOrBelow, c.atOrAbove))) / (resamples + 1));
+}
+
+/**
+ * One-sided p in the predicted direction (OOS pre-registration), from the
+ * same resamples as blockBootstrapP: p = (1 + resampled ICs on the wrong
+ * side of 0, 0 included) ÷ (B + 1). sign = +1 predicts a positive IC.
+ */
+export function blockBootstrapPOneSided(x: number[], y: number[], block: number, resamples: number, seed: number, sign: 1 | -1): number {
+  const c = blockBootstrapCounts(x, y, block, resamples, seed);
+  if (!c) return 1;
+  return Math.min(1, (1 + (sign > 0 ? c.atOrBelow : c.atOrAbove)) / (resamples + 1));
+}
+
+/**
+ * Resampled ICs at or below / at or above 0. Resamples with no variance are
+ * skipped (they still count in the B + 1 denominator). null if n < 2.
+ */
+function blockBootstrapCounts(x: number[], y: number[], block: number, resamples: number, seed: number): { atOrBelow: number; atOrAbove: number } | null {
   const n = x.length;
-  if (n < 2 || block < 1) return 1;
+  if (n < 2 || block < 1) return null;
   const b = Math.min(block, n);
   const rng = mulberry32(seed);
   const gx = tieGroups(x);
@@ -155,7 +176,7 @@ export function blockBootstrapP(x: number[], y: number[], block: number, resampl
     if (ic <= 0) atOrBelow++;
     if (ic >= 0) atOrAbove++;
   }
-  return Math.min(1, (2 * (1 + Math.min(atOrBelow, atOrAbove))) / (resamples + 1));
+  return { atOrBelow, atOrAbove };
 }
 
 /** Benjamini–Hochberg step-up adjusted p-values, in the input order. */
